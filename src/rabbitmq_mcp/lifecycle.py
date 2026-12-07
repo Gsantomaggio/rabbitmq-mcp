@@ -102,7 +102,10 @@ class AppContext:
             raise
         except Exception as e:
             self._done(tool, category, "error", start, args)
-            log.exception("tool %s failed", tool)
+            if isinstance(e, SafeError):
+                log.info("tool %s refused: %s", tool, e)  # expected, client-visible failure
+            else:
+                log.exception("tool %s crashed", tool)
             detail = str(e) if isinstance(e, SafeError) else "see server logs"
             raise ToolError(f"{tool} failed: {type(e).__name__}: {detail}") from None
         else:

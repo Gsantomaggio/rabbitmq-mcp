@@ -15,10 +15,12 @@ if TYPE_CHECKING:
 
 def register_all(server: MCPServer, ctx: AppContext, registry: ExtensionRegistry) -> None:
     from rabbitmq_mcp.server import READ_ONLY
-    from rabbitmq_mcp.tools import diagnostics, management
+    from rabbitmq_mcp.tools import admin, diagnostics, management, messaging
 
     management.register(server, ctx)
     diagnostics.register(server, ctx)
+    messaging.register(server, ctx)
+    admin.register(server, ctx)
 
     @server.tool(annotations=READ_ONLY)
     async def get_server_status() -> dict[str, object]:

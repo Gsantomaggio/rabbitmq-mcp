@@ -68,7 +68,7 @@ class ManagementClient:
             timeout=cfg.timeout,
             verify=verify,
             transport=transport,
-            headers={"Accept": "application/json"},
+            # No Accept header: DELETE /queues/../contents answers 406 to "Accept: application/json".
         )
 
     async def aclose(self) -> None:

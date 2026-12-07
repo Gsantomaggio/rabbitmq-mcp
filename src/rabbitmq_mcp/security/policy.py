@@ -11,6 +11,7 @@ from enum import StrEnum
 from typing import Any
 
 from rabbitmq_mcp.config import SecurityConfig
+from rabbitmq_mcp.errors import SafeError
 
 from .redaction import redact
 
@@ -25,7 +26,7 @@ class ToolCategory(StrEnum):
     DESTRUCTIVE = "destructive"  # destructive operations
 
 
-class PolicyDenied(Exception):
+class PolicyDenied(SafeError):
     """Operation refused by policy. The message is safe to return to the client."""
 
 

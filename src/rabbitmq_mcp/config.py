@@ -128,6 +128,8 @@ DESTRUCTIVE_OPERATIONS = frozenset(
         "delete_binding",
         "delete_vhost",
         "delete_policy",
+        "delete_super_stream",
+        "consume_messages",  # acknowledges, i.e. permanently removes, messages
     }
 )
 

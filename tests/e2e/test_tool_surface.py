@@ -3,8 +3,41 @@ from mcp.client import Client
 from rabbitmq_mcp.config import AppConfig
 from rabbitmq_mcp.server import build_server
 
-SPEC_READ_TOOLS = ["get_cluster_overview", "get_cluster_health", "get_rabbitmq_version", "list_nodes", "get_node_details", "list_vhosts", "list_queues", "get_queue_details", "get_queue_stats", "list_exchanges", "get_exchange_details", "list_bindings", "list_connections", "list_channels", "list_consumers", "list_policies", "list_operator_policies", "list_users", "list_permissions", "list_enabled_plugins", "list_feature_flags", "get_supported_protocols", "get_enabled_protocols", "get_cluster_capabilities"]
-SPEC_DIAG_TOOLS = ["diagnose_queue_backlog", "diagnose_consumer_health", "diagnose_cluster_health", "detect_unroutable_message_risks", "analyze_queue_configuration", "analyze_cluster_topology", "detect_resource_pressure"]
+SPEC_READ_TOOLS = [
+    "get_cluster_overview",
+    "get_cluster_health",
+    "get_rabbitmq_version",
+    "list_nodes",
+    "get_node_details",
+    "list_vhosts",
+    "list_queues",
+    "get_queue_details",
+    "get_queue_stats",
+    "list_exchanges",
+    "get_exchange_details",
+    "list_bindings",
+    "list_connections",
+    "list_channels",
+    "list_consumers",
+    "list_policies",
+    "list_operator_policies",
+    "list_users",
+    "list_permissions",
+    "list_enabled_plugins",
+    "list_feature_flags",
+    "get_supported_protocols",
+    "get_enabled_protocols",
+    "get_cluster_capabilities",
+]
+SPEC_DIAG_TOOLS = [
+    "diagnose_queue_backlog",
+    "diagnose_consumer_health",
+    "diagnose_cluster_health",
+    "detect_unroutable_message_risks",
+    "analyze_queue_configuration",
+    "analyze_cluster_topology",
+    "detect_resource_pressure",
+]
 
 
 async def test_spec_tools_registered_with_descriptions_and_readonly_hints():

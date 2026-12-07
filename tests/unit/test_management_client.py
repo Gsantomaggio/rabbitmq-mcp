@@ -141,3 +141,15 @@ async def test_503_with_json_verdict_is_a_result_not_retried():
     with pytest.raises(ManagementError) as ei:
         await client(h).get("/health/checks/alarms")
     assert len(calls) == 1 and ei.value.status == 503 and "alarm" in str(ei.value)
+
+
+async def test_no_accept_json_header_is_sent():
+    """Regression: DELETE /queues/../contents returns 406 when Accept is application/json."""
+    seen = {}
+
+    def h(req):
+        seen["accept"] = req.headers.get("accept")
+        return httpx.Response(204)
+
+    await client(h).request("DELETE", "/queues/%2F/q/contents")
+    assert seen["accept"] in (None, "*/*")

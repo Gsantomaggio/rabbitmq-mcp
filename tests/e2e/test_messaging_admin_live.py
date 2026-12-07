@@ -7,7 +7,7 @@ from mcp.client import Client
 
 from rabbitmq_mcp.config import AppConfig
 from rabbitmq_mcp.server import build_server
-from tests.conftest import queue_depth
+from tests.conftest import assert_depth
 
 pytestmark = pytest.mark.integration
 
@@ -85,22 +85,26 @@ async def test_publish_inspect_consume_amqp091_and_amqp10(permissive):
             {"messages": [{"payload": "b1"}, {"payload": "b2"}], "queue": q2, "protocol": "amqp10"},
         )
         assert r["published"] == 2 and r["all_routed"]
-        assert queue_depth(q1) == 1 and queue_depth(q2) == 2
+        assert_depth(q1, 1)
+        assert_depth(q2, 2)
 
         ins = await call(c, "inspect_queue_messages", {"queue": q1, "protocol": "amqp091"})
         assert ins["messages"][0]["body"] == "via091" and "NOT guaranteed" in ins["warning"]
-        assert "UNTRUSTED" in ins["untrusted_content_notice"] and queue_depth(q1) == 1
+        assert "UNTRUSTED" in ins["untrusted_content_notice"]
+        assert_depth(q1, 1)
 
         denied = await call(
             c, "consume_messages", {"queue": q2, "protocol": "amqp10", "confirm": "wrong"}, ok=False
         )
-        assert "confirmation required" in denied and queue_depth(q2) == 2  # nothing removed
+        assert "confirmation required" in denied
+        assert_depth(q2, 2)  # nothing removed
         got = await call(
             c,
             "consume_messages",
             {"queue": q2, "protocol": "amqp10", "confirm": q2, "max_messages": 10},
         )
-        assert [m["body"] for m in got["messages"]] == ["b1", "b2"] and queue_depth(q2) == 0
+        assert [m["body"] for m in got["messages"]] == ["b1", "b2"]
+        assert_depth(q2, 0)
         for q in (q1, q2):
             await call(c, "delete_queue", {"vhost": "/", "name": q, "confirm": q})
 
@@ -232,7 +236,8 @@ async def test_admin_topology_lifecycle_and_validation(permissive):
                 "protocol": "amqp091",
             },
         )
-        assert r["all_routed"] is True and queue_depth(q) == 1
+        assert r["all_routed"] is True
+        assert_depth(q, 1)
 
         assert "confirmation required" in await call(
             c,
@@ -263,7 +268,7 @@ async def test_admin_topology_lifecycle_and_validation(permissive):
         )
 
         await call(c, "purge_queue", {"vhost": "/", "name": q, "confirm": q})
-        assert queue_depth(q) == 0
+        assert_depth(q, 0)
         await call(c, "delete_exchange", {"vhost": "/", "name": ex, "confirm": ex})
         await call(c, "delete_queue", {"vhost": "/", "name": q, "confirm": q})
 

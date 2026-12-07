@@ -86,7 +86,7 @@ def queue_depth(name: str, vhost: str = "/") -> int:
         conn.close()
 
 
-@pytest.fixture(scope="session", autouse=True)
+@pytest.fixture(autouse=True)
 def _cleanup_test_objects():
     """Delete any mcpt.* queues/exchanges/vhosts/policies left behind, before and after the session."""
 
@@ -108,3 +108,16 @@ def _cleanup_test_objects():
     sweep()
     yield
     sweep()
+
+
+def assert_depth(name: str, expected: int, timeout: float = 10.0) -> None:
+    """Poll until the ready count equals ``expected``: requeues/settlements are asynchronous."""
+    import time
+
+    deadline, last = time.monotonic() + timeout, None
+    while time.monotonic() < deadline:
+        last = queue_depth(name)
+        if last == expected:
+            return
+        time.sleep(0.2)
+    raise AssertionError(f"queue {name}: expected {expected} ready messages, last saw {last}")

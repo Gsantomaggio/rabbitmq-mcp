@@ -63,7 +63,14 @@ async def test_queue_tools_and_diagnostics(app_config, topology):
     server, _, _ = build_server(app_config)
     async with Client(server) as c:
         lst = (
-            await c.call_tool("list_queues", {"vhost": "/", "name_filter": "mcpt."})
+            await c.call_tool(
+                "list_queues",
+                {
+                    "vhost": "/",
+                    "name_filter": r"^mcpt\.(classic|quorum|stream)$",
+                    "use_regex": True,
+                },
+            )
         ).structured_content
         assert {q["name"] for q in lst["items"]} == set(topology)
         d = (

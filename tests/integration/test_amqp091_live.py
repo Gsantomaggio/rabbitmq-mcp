@@ -6,7 +6,7 @@ from pydantic import SecretStr
 from rabbitmq_mcp.adapters.amqp091.adapter import AMQP091Adapter
 from rabbitmq_mcp.config import AMQP091Config
 from rabbitmq_mcp.core.messaging.models import MessagingError, OutMessage
-from tests.conftest import queue_depth
+from tests.conftest import assert_depth
 
 pytestmark = pytest.mark.integration
 
@@ -33,7 +33,7 @@ async def test_publish_confirm_and_inspect_requeues(adapter, make_queue):
     assert got["messages"][0]["headers"] == {"k": "v"}
     assert got["messages"][0]["properties"]["message_id"] == "m1"
     assert got["messages"][0]["delivery"]["redelivered"] is False
-    assert queue_depth(q) == 1  # still there...
+    assert_depth(q, 1)  # still there...
     again = await adapter.fetch(q, 5, "inspect")
     # ...but the inspection changed state: the second look sees it flagged as redelivered
     assert again["messages"][0]["delivery"]["redelivered"] is True
@@ -44,7 +44,7 @@ async def test_consume_removes_messages(adapter, make_queue):
     await adapter.publish("", q, [OutMessage(str(i).encode()) for i in range(3)])
     got = await adapter.fetch(q, 2, "consume")
     assert [m["body"] for m in got["messages"]] == ["0", "1"]
-    assert queue_depth(q) == 1
+    assert_depth(q, 1)
 
 
 async def test_inspect_preserves_order_on_classic_queue(adapter, make_queue):

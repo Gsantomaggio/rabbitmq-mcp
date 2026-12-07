@@ -41,6 +41,22 @@ from rabbitmq_mcp.core.messaging.worker import ThreadWorker
 log = logging.getLogger("rabbitmq_mcp.amqp10")
 
 
+def settle_split(received: list[Any], count: int, mode: str) -> tuple[list[Any], list[Any]]:
+    """Settle ONLY the first ``count`` deliveries (accept for consume, requeue for inspect) and always
+    requeue the rest.
+
+    Link credit is not a reliable bound: RabbitMQ 4.1.8 delivered 5 messages to a consumer that
+    granted ``credit=2``. Accepting everything received would silently remove messages the caller
+    never saw, so surplus deliveries are released back to the queue regardless of mode.
+    """
+    items, surplus = received[:count], received[count:]
+    for ctx, _ in items:
+        ctx.accept() if mode == "consume" else ctx.requeue()
+    for ctx, _ in surplus:
+        ctx.requeue()
+    return items, surplus
+
+
 class AMQP10Adapter:
     protocol = "amqp10"
 
@@ -233,12 +249,8 @@ class AMQP10Adapter:
                     break
                 time.sleep(0.05)
             with lock:
-                items = list(got)
-            for ctx, _ in items:
-                if mode == "consume":
-                    ctx.accept()
-                else:
-                    ctx.requeue()
+                received = list(got)
+            items, surplus = settle_split(received, count, mode)
         finally:
             try:
                 consumer.close()
@@ -248,6 +260,7 @@ class AMQP10Adapter:
             "messages": [self._render(m, body_limit) for _, m in items],
             "count": len(items),
             "action": "accepted (removed from queue)" if mode == "consume" else "released/requeued",
+            "surplus_released": len(surplus),
         }
 
     @staticmethod

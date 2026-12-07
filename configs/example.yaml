@@ -1,0 +1,42 @@
+# Example for a LOCAL stdio client (Claude Desktop / Claude Code / Codex).
+# Secrets come from the environment: ${VAR} is required, ${VAR:-default} has a fallback.
+server:
+  transport: stdio
+
+rabbitmq:
+  management:
+    url: ${RABBITMQ_MGMT_URL:-http://localhost:15672}
+    username: ${RABBITMQ_USERNAME:-guest}
+    password: ${RABBITMQ_PASSWORD:-guest}
+    verify_tls: true            # keep true for https URLs
+  protocols:                    # each protocol is independent; disabled = never imported or connected
+    amqp091:
+      enabled: true
+      url: ${RABBITMQ_AMQP091_URL:-amqp://guest:guest@localhost:5672/%2F}
+    amqp10:
+      enabled: true
+      host: ${RABBITMQ_HOST:-localhost}
+      username: ${RABBITMQ_USERNAME:-guest}
+      password: ${RABBITMQ_PASSWORD:-guest}
+    stream:
+      enabled: true
+      host: ${RABBITMQ_HOST:-localhost}
+      port: 5552
+      username: ${RABBITMQ_USERNAME:-guest}
+      password: ${RABBITMQ_PASSWORD:-guest}
+
+# Defaults are read-only. Uncomment ONLY what you need.
+security:
+  read_only: true
+  # --- allow publishing / inspection (needs read_only: false for publishing) ---
+  # read_only: false
+  # allow_message_publishing: true
+  # allow_message_inspection: true
+  # --- allow specific destructive tools; each call still needs confirm=<resource name> ---
+  # allow_destructive_operations: true
+  # destructive_operation_allowlist: [delete_queue, purge_queue]
+  # --- scope what the agent may touch ---
+  # allowed_vhosts: ["/"]
+  # allowed_resource_patterns: ["orders.*"]
+  max_batch_size: 100
+  max_payload_bytes: 1048576

@@ -10,6 +10,7 @@ Everything below was **observed against RabbitMQ 4.4.1 (single node, Erlang 29.1
 | rabbitmq-amqp-python-client 2.0.0rc1 | RC. `Header(priority=None)` fails to encode. No `py.typed`. | Only set fields are passed; mypy override. Whole RC surface confined to `adapters/amqp10/adapter.py`. |
 | pika 1.5.1 | `BlockingConnection` deprecated (removed in 2.0). | ADR 0004; pinned `<2`. |
 | RabbitMQ mgmt API | `DELETE /queues/{v}/{q}/contents` returns **406** if `Accept: application/json` is sent. | No Accept header sent; regression test. |
+| RabbitMQ 4.1.8 + AMQP 1.0 client | A consumer attached with `initial_credits(2)` **received 5 unsettled messages** (4.2.9 and 4.4.1 did not in our tests). Link credit is not a reliable bound. | `settle_split` settles only the first N and **always requeues the surplus**, even in consume mode (otherwise messages the caller never saw would be removed). Unit + live regression tests. Surplus requeues are state-affecting too (`first_acquirer=false`). |
 | RabbitMQ mgmt API | Stats for a new queue are absent for a few seconds. | `get_queue_stats.stats_available=false`. |
 
 ## Observed inspection semantics (why inspection is "state-affecting")

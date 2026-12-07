@@ -164,3 +164,38 @@ def test_queue_args_validation():
         with pytest.raises(AdminError):
             validate_queue_args(qtype, bad)
     assert validate_queue_args("stream", {"x-max-age": "7D"}) == {"x-max-age": "7D"}
+
+
+# ---- AMQP 1.0 over-delivery safety (regression: RabbitMQ 4.1.8 delivers more than the credit) ------
+class _Ctx:
+    def __init__(self):
+        self.log = []
+
+    def accept(self):
+        self.log.append("accept")
+
+    def requeue(self):
+        self.log.append("requeue")
+
+
+def test_settle_split_consume_accepts_only_requested_and_releases_surplus():
+    from rabbitmq_mcp.adapters.amqp10.adapter import settle_split
+
+    recv = [(_Ctx(), f"m{i}") for i in range(5)]
+    items, surplus = settle_split(recv, 2, "consume")
+    assert [m for _, m in items] == ["m0", "m1"] and len(surplus) == 3
+    assert [c.log for c, _ in recv] == [
+        ["accept"],
+        ["accept"],
+        ["requeue"],
+        ["requeue"],
+        ["requeue"],
+    ]
+
+
+def test_settle_split_inspect_requeues_everything_and_fewer_than_count_is_fine():
+    from rabbitmq_mcp.adapters.amqp10.adapter import settle_split
+
+    recv = [(_Ctx(), "a"), (_Ctx(), "b")]
+    items, surplus = settle_split(recv, 5, "inspect")
+    assert len(items) == 2 and surplus == [] and all(c.log == ["requeue"] for c, _ in recv)

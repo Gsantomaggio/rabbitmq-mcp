@@ -16,3 +16,13 @@ services:
     profiles: [expert, dev]
     image: qdrant/qdrant:latest
     ports: ["6333:6333"]
+  mcp-core:
+    profiles: [core, dev]
+    build: {context: ., target: core}
+    command: ["serve", "--config", "/etc/rabbitmq-mcp/config.yaml"]
+    volumes: ["./configs/core-docker.yaml:/etc/rabbitmq-mcp/config.yaml:ro"]
+    environment:
+      MCP_TOKEN: ${MCP_TOKEN:?set MCP_TOKEN}
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME:-guest}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-guest}
+    ports: ["127.0.0.1:8000:8000"]

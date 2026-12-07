@@ -24,6 +24,13 @@ def build_server(
 ) -> tuple[MCPServer, AppContext, ExtensionRegistry]:
     ctx = ctx or AppContext.create(config)
     registry = registry or ExtensionRegistry()
+    if config.rabbitmq.enabled and "management" not in ctx.services:
+        from rabbitmq_mcp.adapters.management_http.client import ManagementClient
+        from rabbitmq_mcp.core.management.service import ManagementService
+
+        client = ManagementClient(config.rabbitmq.management, ctx.metrics)
+        ctx.services["management"] = ManagementService(client)
+        ctx.on_close(client.aclose)
 
     kwargs: dict[str, Any] = {}
     a = config.server.auth

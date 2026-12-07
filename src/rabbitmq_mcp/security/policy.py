@@ -74,9 +74,14 @@ class SecurityPolicy:
         vhost: str | None = None,
         resource: str | None = None,
         confirm: str | None = None,
+        vhost_required: bool = False,
     ) -> None:
         c = self.cfg
         self.check_rate()
+        if vhost_required and vhost is None and c.allowed_vhosts:
+            raise PolicyDenied(
+                f"{tool}: allowed_vhosts is configured, so a vhost must be specified"
+            )
         self.check_vhost(vhost)
         self.check_resource(resource)
         if category is ToolCategory.READ:

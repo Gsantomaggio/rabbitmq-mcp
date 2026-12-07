@@ -13,15 +13,21 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from typing import Any
 
+from mcp.server.mcpserver.exceptions import ToolError as SdkToolError
+
 from rabbitmq_mcp.config import AppConfig
+from rabbitmq_mcp.errors import SafeError
 from rabbitmq_mcp.observability import Metrics
 from rabbitmq_mcp.security import PolicyDenied, SecurityPolicy, ToolCategory
 
 log = logging.getLogger("rabbitmq_mcp.lifecycle")
 
 
-class ToolError(Exception):
-    """Error whose message is safe and useful to return to the MCP client."""
+class ToolError(SdkToolError):
+    """Error whose message is safe and useful to return to the MCP client.
+
+    Subclasses the SDK's ToolError, which is what makes the SDK pass the message to the model
+    (any other exception is reduced to a generic "Error executing tool")."""
 
 
 @dataclass
@@ -70,13 +76,21 @@ class AppContext:
         vhost: str | None = None,
         resource: str | None = None,
         confirm: str | None = None,
+        vhost_required: bool = False,
         args: dict[str, Any] | None = None,
     ) -> AsyncIterator[None]:
         """Authorize, audit, time and count one tool call; map errors to ``ToolError``."""
         args = args or {}
         start = time.perf_counter()
         try:
-            self.policy.authorize(tool, category, vhost=vhost, resource=resource, confirm=confirm)
+            self.policy.authorize(
+                tool,
+                category,
+                vhost=vhost,
+                resource=resource,
+                confirm=confirm,
+                vhost_required=vhost_required,
+            )
         except PolicyDenied as e:
             self.metrics.inc("mcp_tool_calls_total", tool=tool, outcome="denied")
             self.policy.audit(tool, category, "denied", args)
@@ -89,7 +103,8 @@ class AppContext:
         except Exception as e:
             self._done(tool, category, "error", start, args)
             log.exception("tool %s failed", tool)
-            raise ToolError(f"{tool} failed: {type(e).__name__}: {e}") from None
+            detail = str(e) if isinstance(e, SafeError) else "see server logs"
+            raise ToolError(f"{tool} failed: {type(e).__name__}: {detail}") from None
         else:
             self._done(tool, category, "ok", start, args)
 

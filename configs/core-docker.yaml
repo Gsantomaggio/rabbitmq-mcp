@@ -1,0 +1,18 @@
+# Core profile in Docker. Credentials come from the environment, never from this file.
+server:
+  transport: streamable-http
+  host: 0.0.0.0          # non-loopback => bearer auth is REQUIRED (config validation enforces it)
+  port: 8000
+  auth:
+    mode: bearer
+    issuer_url: http://localhost:8000
+    tokens:
+      - token: ${MCP_TOKEN}
+        client_id: default-client
+rabbitmq:
+  management:
+    url: ${RABBITMQ_MGMT_URL:-http://rabbitmq:15672}
+    username: ${RABBITMQ_USERNAME}
+    password: ${RABBITMQ_PASSWORD}
+security:
+  read_only: true

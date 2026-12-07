@@ -1,0 +1,12 @@
+# Compatibility matrix (initial, UNVERIFIED until integration tests run)
+
+| Component | Version / pin | Source of truth | Status |
+|---|---|---|---|
+| Python | >=3.12 (dev on 3.14.10) | pyproject | unit tests pass on 3.14 only so far |
+| MCP Python SDK | `mcp>=2.3,<3` (2.3.0 resolved) | PyPI | FastMCP was **renamed `MCPServer`** in 2.x; used here |
+| AMQP 0-9-1 | `pika` 1.5.1 | PyPI | not yet implemented |
+| AMQP 1.0 | `rabbitmq-amqp-python-client==2.0.0rc1` (tag `v2.0.0-rc.1`, commit `374c239`) | PyPI / v2_main | RC; client states "tested against RabbitMQ 4.3.0"; **synchronous, no deps**; not yet implemented |
+| Stream | `rstream` 1.1.1 | PyPI | not yet implemented |
+| RabbitMQ | CI matrix 4.1, 4.2 (proposed); client authors validate 4.3.0 | - | **to be verified**; some AMQP 1.0 v2 features need 4.4+ (deferral, stream initial offset) |
+
+Rows move to "verified" only when integration tests have actually run against that version.

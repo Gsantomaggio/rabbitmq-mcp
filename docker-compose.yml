@@ -1,0 +1,18 @@
+# Profiles: core | expert | knowledge | dev.  e.g.  docker compose --profile dev up -d
+services:
+  rabbitmq:
+    profiles: [dev]
+    image: rabbitmq:4-management
+    ports: ["5672:5672", "15672:15672", "5552:5552"]
+    environment:
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "-rabbitmq_stream advertised_host localhost"
+    volumes:
+      - ./configs/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      retries: 20
+  qdrant:
+    profiles: [expert, dev]
+    image: qdrant/qdrant:latest
+    ports: ["6333:6333"]

@@ -27,10 +27,10 @@ rabbitmq:
 
 # Defaults are read-only. Uncomment ONLY what you need.
 security:
-  read_only: true
+  read_only: false
   # --- allow publishing / inspection (needs read_only: false for publishing) ---
   # read_only: false
-  # allow_message_publishing: true
+  allow_message_publishing: true
   # allow_message_inspection: true
   # --- allow specific destructive tools; each call still needs confirm=<resource name> ---
   # allow_destructive_operations: true

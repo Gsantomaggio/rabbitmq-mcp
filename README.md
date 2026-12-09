@@ -1,4 +1,6 @@
-# rabbitmq-mcp
+# RabbitMQ MCP server. 
+
+Project is still work in progress. 
 
 An [MCP](https://modelcontextprotocol.io) server that lets an AI agent inspect and (optionally) operate a RabbitMQ cluster.
 

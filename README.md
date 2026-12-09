@@ -63,15 +63,25 @@ Permissions are set in the `security:` section of [`configs/example.yaml`](confi
 
 ## 2. Install the AI Expert
 
-The AI Expert is an optional extension that searches the RabbitMQ documentation (RAG).
+The AI Expert is an optional extension that searches the RabbitMQ documentation. It is **retrieval only**: the server returns passages with source URLs and your agent writes the answer.
 
-> **Status: not implemented yet** (planned Phase 4). The `knowledge` commands (`ingest`, `update`, `status`) are placeholders that exit with an error, and there is no `expert` Docker target yet.
+Enable it in your config, then build the index:
 
-What exists today is the optional dependency group, which installs the libraries the extension will use (`qdrant-client`, `sentence-transformers`, `beautifulsoup4`):
+```yaml
+extensions:
+  ai_expert:
+    enabled: true
+    sources: ["https://www.rabbitmq.com/docs"]   # http(s) URLs (bounded crawl) or local directories
+    # embedder: sentence-transformers   # semantic search; needs `uv sync --extra expert`
+    # store: qdrant                     # needs the extra; default "local" is a JSON file in data_dir
+```
 
 ```bash
-uv sync --extra expert
+uv run rabbitmq-mcp knowledge ingest --config configs/example.yaml   # or: --source ./some/docs
+uv run rabbitmq-mcp knowledge status --config configs/example.yaml
 ```
+
+Tools added: `search_rabbitmq_docs`, `get_knowledge_status`. With the default `hash` embedder, search is lexical and needs no model download; `sentence-transformers` gives semantic matching. See [known limitations](docs/development/known-limitations.md).
 
 ## License
 

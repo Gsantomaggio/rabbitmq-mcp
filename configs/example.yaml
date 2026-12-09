@@ -40,3 +40,13 @@ security:
   # allowed_resource_patterns: ["orders.*"]
   max_batch_size: 100
   max_payload_bytes: 1048576
+
+# Optional AI Expert (documentation search). Disabled by default.
+# Enable it, then build the index: rabbitmq-mcp knowledge ingest --config <this file>
+extensions:
+  ai_expert:
+    enabled: false
+    sources: ["https://www.rabbitmq.com/docs"]   # http(s) URLs (bounded crawl) or local directories
+    data_dir: .rabbitmq-mcp/knowledge
+    embedder: hash                  # or: sentence-transformers (needs `uv sync --extra expert`)
+    store: local                    # or: qdrant (needs the extra)

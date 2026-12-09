@@ -24,7 +24,6 @@ dependencies = [
 expert = [
     "qdrant-client>=1.9",
     "sentence-transformers>=3",
-    "beautifulsoup4>=4.12",
 ]
 
 [project.scripts]
@@ -60,3 +59,7 @@ mypy_path = "src"
 [[tool.mypy.overrides]]
 module = ["rabbitmq_amqp_python_client", "rabbitmq_amqp_python_client.*"]
 ignore_missing_imports = true  # RC ships no py.typed marker
+
+[[tool.mypy.overrides]]
+module = ["qdrant_client", "qdrant_client.*", "sentence_transformers"]
+ignore_missing_imports = true  # optional `expert` extra; not installed in every environment

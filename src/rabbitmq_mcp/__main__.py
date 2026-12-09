@@ -45,11 +45,23 @@ def _validate(args: argparse.Namespace) -> int:
 
 
 def _knowledge(args: argparse.Namespace) -> int:
-    print(
-        "knowledge commands require the AI Expert extension (not yet implemented in this build)",
-        file=sys.stderr,
-    )
-    return 2
+    import json
+
+    from rabbitmq_mcp.extensions.ai_expert.config import AIExpertSettings
+    from rabbitmq_mcp.extensions.ai_expert.service import KnowledgeBase
+
+    cfg = load_config(args.config)
+    settings = AIExpertSettings.model_validate(cfg.extensions.ai_expert.model_dump())
+    kb = KnowledgeBase(settings)
+    try:
+        if args.sub in ("ingest", "update"):
+            report = kb.ingest(args.source or None)
+            print(json.dumps(report, indent=2))
+            return 1 if any("error" in r for r in report["sources"].values()) else 0
+        print(json.dumps(kb.status(), indent=2))
+        return 0
+    finally:
+        kb.close()
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -72,6 +84,8 @@ def main(argv: list[str] | None = None) -> int:
     for name in ("ingest", "update", "status"):
         kp = k.add_parser(name)
         kp.add_argument("--config")
+        if name != "status":
+            kp.add_argument("--source", action="append", help="override configured sources")
         kp.set_defaults(fn=_knowledge)
 
     args = p.parse_args(argv)

@@ -25,3 +25,13 @@ Everything below was **observed against RabbitMQ 4.4.1 (single node, Erlang 29.1
 * Per-protocol least-privilege credentials are configurable (separate users per protocol) but not tested.
 * Adapter auto-reconnect: Pika/AMQP 1.0 reconnect lazily on next call; Stream producer is not recreated after a connection loss mid-session (it is rebuilt only at process restart) - **TODO**.
 * Rate limiting is per-server-process, not per-client.
+
+# Phase 4 (AI Expert)
+Verified by unit tests only (local dir ingest, mocked HTTP crawl, in-process server). **Not run:** a real crawl of rabbitmq.com, and no live test with the optional backends.
+* `QdrantStore` and `SentenceTransformerEmbedder` are written against the libraries' documented APIs but **have never been executed** (PyPI was unreachable when this was built). Treat as untested.
+* Default `hash` embedder is lexical (feature hashing): matches shared words, not synonyms. Its relevance was only checked on a 3-page fixture; `min_score` (0.05) is an untuned guess.
+* The crawler is a simple BFS: no robots.txt handling, no rate limiting, no incremental updates (`update` == full re-ingest per source). Point it at a docs mirror or local checkout for large runs.
+* `LocalStore` loads the whole index in memory and scans linearly; fine for thousands of chunks, not for much more.
+* Changing embedder/dimensions makes the old index unusable (reported as `stale_reason`; re-ingest).
+* `pyproject.toml` dropped the unused `beautifulsoup4` extra (stdlib parser used); `uv.lock` was not regenerated — run `uv lock`.
+* Version tables in `capabilities.py` still unverified against ingested docs.

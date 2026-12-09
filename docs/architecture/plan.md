@@ -12,5 +12,10 @@ Phase 3 Messaging adapters + admin tools: DONE (see docs/development/known-limit
   - 10 messaging tools + 12 admin tools; destructive ones need allowlist + confirm=<resource> (server enforced)
   - consume_messages is classified DESTRUCTIVE (it acks => removes). Deviation from the brief's list of examples.
   - 130 tests pass incl. 36 live (broker 4.4.1). Stream adapter has a documented reconnect gap.
-Phase 3 (original line): Phase 4 AI Expert. Phase 5 combined intelligence. Phase 6 hardening.
-Known deviations: see ADRs; `knowledge` CLI commands are stubs that exit 2 until Phase 4.
+Phase 4 AI Expert: DONE for the retrieval pipeline (see known-limitations.md "Phase 4").
+  - extensions/ai_expert: html/md parsing + chunking, embedders (hash | sentence-transformers), stores (local JSON | qdrant),
+    crawler/local ingest, tools search_rabbitmq_docs + get_knowledge_status, `knowledge ingest|update|status` CLI.
+  - Docker `expert` target and compose profile wiring NOT done.
+Remaining phases: Phase 5 combined intelligence. Phase 6 hardening.
+(old line:) Phase 5 combined intelligence. Phase 6 hardening.
+Known deviations: see ADRs; 
